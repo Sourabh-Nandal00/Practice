@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submission Saved</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <main class="page success-page">
+        <h1>You're all set!</h1>
+        <p class="intro">Your submission has been saved in this browser.</p>
+
+        <section class="success-card" aria-labelledby="saved-details-title">
+            <h2 id="saved-details-title">Saved details</h2>
+            <dl class="submission-data" id="submission-data"></dl>
+            <p class="storage-status" id="storage-status" role="status" aria-live="polite"></p>
+            <p class="privacy-note">Passwords are not stored.</p>
+            <a class="back-link" href="index.html">Back to form</a>
+        </section>
+    </main>
+
+    <script>
+        const details = document.getElementById("submission-data");
+        const status = document.getElementById("storage-status");
+
+        try {
+            const storedSubmission = localStorage.getItem("formSubmission");
+            if (!storedSubmission) {
+                status.textContent = "No saved submission was found in this browser.";
+            } else {
+                const submission = JSON.parse(storedSubmission);
+                const rows = [
+                    ["Name", submission.name],
+                    ["Domain info", submission.domain],
+                    ["Gender", submission.gender],
+                    ["Hobbies", Array.isArray(submission.hobbies) ? submission.hobbies.join(", ") : ""],
+                    ["Department", submission.department]
+                ];
+
+                rows.forEach(function (row) {
+                    const term = document.createElement("dt");
+                    const value = document.createElement("dd");
+                    term.textContent = row[0];
+                    value.textContent = row[1] || "Not provided";
+                    details.append(term, value);
+                });
+                status.textContent = "This is the latest submission saved on this device.";
+            }
+        } catch (error) {
+            console.error("Unable to read the saved form submission.", error);
+            status.textContent = "The saved submission could not be read. Please submit the form again.";
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Validation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <button class="focus-backdrop" type="button" tabindex="-1" aria-label="Close focused field"></button>
+    <main class="page">
+        <h1>Form Validation Example</h1>
+        <p class="intro">Tell us a little about yourself.</p>
+        <form onsubmit="return submitForm(event)">
+            <div class="form-field">
+                <label for="t1">Enter your Name</label>
+                <input type="text" id="t1" name="t1">
+            </div>
+            <div class="form-field">
+                <label for="p1">Enter your Password</label>
+                <input type="password" id="p1" name="p1">
+            </div>
+            <div class="form-field">
+                <label for="p2">Confirm your Password</label>
+                <input type="password" id="p2" name="p2">
+            </div>
+            <div class="form-field">
+                <label for="domain">Enter your Domain info</label>
+                <textarea id="domain" name="domain" rows="5" cols="30"></textarea>
+            </div>
+            <fieldset class="choice-group">
+                <legend>Gender</legend>
+                <label class="choice-option">
+                    <input type="radio" name="gender" value="Male">
+                    <span>Male</span>
+                </label>
+                <label class="choice-option">
+                    <input type="radio" name="gender" value="Female">
+                    <span>Female</span>
+                </label>
+            </fieldset>
+            <fieldset class="choice-group">
+                <legend>Hobbies</legend>
+                <label class="choice-option">
+                    <input type="checkbox" name="hobbies" value="Sports">
+                    <span>Sports</span>
+                </label>
+                <label class="choice-option">
+                    <input type="checkbox" name="hobbies" value="Books Reading">
+                    <span>Books Reading</span>
+                </label>
+                <label class="choice-option">
+                    <input type="checkbox" name="hobbies" value="Yoga">
+                    <span>Yoga</span>
+                </label>
+            </fieldset>
+            <div class="form-field">
+                <label for="dept">Your Department</label>
+                <select name="dept" id="dept">
+                    <option value="">--Select Department--</option>
+                    <option value="IT">IT</option>
+                    <option value="CSE">CSE</option>
+                    <option value="EEE">EEE</option>
+                </select>
+            </div>
+            <div class="actions">
+                <input type="submit" value="SUBMIT">
+                <input type="reset" value="RESET">
+            </div>
+        </form>
+    </main>
+
+    <script>
+        function validateForm() {
+            const name = document.getElementById("t1").value.trim();
+            const password = document.getElementById("p1").value;
+            const confirmPassword = document.getElementById("p2").value;
+            const domain = document.getElementById("domain").value.trim();
+
+            if (name.length < 3) {
+                alert("Name must be at least 3 characters long");
+                return false;
+            }
+            if (name.length > 50) {
+                alert("Name must not exceed 50 characters");
+                return false;
+            }
+            if (password === "") {
+                alert("Password must be filled out");
+                return false;
+            }
+            if (password.length < 6) {
+                alert("Password must be at least 6 characters long");
+                return false;
+            }
+            if (password.length > 20) {
+                alert("Password must not exceed 20 characters");
+                return false;
+            }
+            if (password !== confirmPassword) {
+                alert("Passwords do not match");
+                return false;
+            }
+            if (!document.querySelector('input[name="gender"]:checked')) {
+                alert("Please select your gender");
+                return false;
+            }
+            if (!document.querySelector('input[name="hobbies"]:checked')) {
+                alert("Please select at least one hobby");
+                return false;
+            }
+            if (document.getElementById("dept").value === "") {
+                alert("Please select your department");
+                return false;
+            }
+            if (domain === "") {
+                alert("Please enter your domain info");
+                return false;
+            }
+            if (domain.length < 10) {
+                alert("Domain info must be at least 10 characters long");
+                return false;
+            }
+            if (domain.length > 100) {
+                alert("Domain info must not exceed 100 characters");
+                return false;
+            }
+
+            return true;
+        }
+
+        function submitForm(event) {
+            event.preventDefault();
+            if (!validateForm()) {
+                return false;
+            }
+
+            const submission = {
+                name: document.getElementById("t1").value.trim(),
+                domain: document.getElementById("domain").value.trim(),
+                gender: document.querySelector('input[name="gender"]:checked').value,
+                hobbies: Array.from(document.querySelectorAll('input[name="hobbies"]:checked'), function (input) {
+                    return input.value;
+                }),
+                department: document.getElementById("dept").value,
+                submittedAt: new Date().toISOString()
+            };
+
+            try {
+                localStorage.setItem("formSubmission", JSON.stringify(submission));
+            } catch (error) {
+                console.error("Unable to save form submission in this browser.", error);
+                alert("Your browser could not save this submission. Check its storage settings and try again.");
+                return false;
+            }
+
+            window.location.href = "success.html";
+            return false;
+        }
+
+        const focusBackdrop = document.querySelector(".focus-backdrop");
+        focusBackdrop.addEventListener("click", function () {
+            const focusedField = document.querySelector(".form-field :focus");
+            if (focusedField) {
+                focusedField.blur();
+            }
+        });
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                const focusedField = document.querySelector(".form-field :focus");
+                if (focusedField) {
+                    focusedField.blur();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>
